@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание занятий</title>
+<style>
+  :root{ --bg-board:#1b4d1b; --chalk:#f0f0f0; --line:#e0e0e0; --accent:#ffd700; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; padding:0; background-color:var(--bg-board); color:var(--chalk);
+    font-family:"PT Sans",Arial,sans-serif; min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden; }
+  .board-bg{ position:fixed; inset:0; z-index:-1;
+    background:repeating-linear-gradient(0deg, rgba(27,77,27,.95), rgba(27,77,27,.95) 4px,
+      rgba(30,85,30,.98) 4px, rgba(30,85,30,.98) 8px);
+    border-bottom:40px solid #333; }
+  .chalk-dust{ position:absolute; top:10%; left:5%; width:150px; height:120px;
+    background:radial-gradient(circle, rgba(255,255,255,.05) 0%, rgba(255,255,255,0) 60%);
+    filter:blur(12px); pointer-events:none; }
+  header{ position:relative; padding:24px 16px; text-align:center; z-index:2; }
+  h1{ font-family:"Brush Script MT",cursive; font-size:clamp(28px,5vw,48px);
+    color:var(--chalk); text-shadow:2px 2px 4px rgba(0,0,0,.6); margin:0 0 16px; letter-spacing:2px; }
+  .top-bar{ display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:start; margin-bottom:16px; }
+  @media (max-width:600px){ .top-bar{ grid-template-columns:1fr; justify-items:center; } }
+  .calendar-widget{ background:rgba(20,20,20,.75); border:2px double var(--line); padding:14px;
+    max-width:280px; border-radius:4px; box-shadow:inset 0 0 8px rgba(0,0,0,.4);
+    position:relative; transform:rotate(-1deg); justify-self:start; }
+  .calendar-widget::after{ content:''; position:absolute; top:-12px; left:18px; width:40px; height:4px; background:#888; }
+  .cal-time{ font-size:28px; font-weight:bold; line-height:1; }
+  .cal-date{ font-size:14px; margin-top:4px; color:var(--accent); }
+  .cal-updated{ font-style:italic; font-size:11px; color:#ccc; margin-top:6px; }
+  .school-info{ text-align:right; }
+  .school-name{ font-weight:bold; font-size:1.1em; }
+  .school-city{ font-size:.9em; color:#ddd; }
+  .school-site{ color:var(--chalk); text-decoration:underline; }
+  .mobile-link{ font-size:.85em; color:#ccc; justify-self:end; }
+  .mode-buttons{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .mode-btn{ border:2px double var(--line); background:transparent; color:var(--chalk);
+    padding:8px 14px; cursor:pointer; font-weight:bold; text-transform:uppercase; font-size:.9em; }
+  .mode-btn:hover,.mode-btn.active{ background:rgba(255,255,255,.1); box-shadow:0 0 6px rgba(255,215,0,.3); }
+  main{ flex:1; padding:16px; max-width:1400px; margin:0 auto; width:100%; }
+  .controls-row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:16px; }
+  .btn{ border:2px double var(--line); background:rgba(255,255,255,.08); color:var(--chalk);
+    padding:8px 16px; cursor:pointer; font-size:.9em; text-transform:uppercase; font-family:inherit; }
+  .btn:hover{ background:rgba(255,255,255,.15); }
+  .btn.primary{ border-color:var(--accent); color:var(--accent); }
+  .btn.danger{ border-color:#ff5555; color:#ffaaaa; }
+  .date-nav{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .nav-btn{ border:2px double var(--line); background:rgba(0,0,0,.2); color:var(--chalk);
+    width:36px; height:36px; line-height:32px; text-align:center; cursor:pointer; font-family:inherit; }
+  #date-input{ border:2px double var(--line); background:rgba(0,0,0,.3); color:var(--chalk); padding:6px 10px; }
+  .table-wrap{ overflow-x:auto; width:100%; }
+  table.timetable{ width:100%; min-width:720px; border-collapse:collapse; border:2px double var(--line);
+    background:rgba(0,0,0,.2); }
+  th,td{ border:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+  th{ background:rgba(255,255,255,.06); }
+  .time-col{ width:90px; text-align:center; }
+  .day-cell{ min-height:80px; cursor:pointer; }
+  .day-cell:hover{ background:rgba(255,255,255,.08); }
+  .lesson-item{ background:rgba(0,0,0,.35); border:1px dashed var(--line); padding:4px 6px;
+    margin-bottom:4px; font-size:.8em; word-break:break-word; }
+  .lesson-time{ color:var(--accent); font-weight:bold; }
+  .modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:1000;
+    display:none; align-items:center; justify-content:center; padding:12px; }
+  .modal{ background:#222; border:2px double var(--line); padding:20px; width:100%; max-width:560px; color:#fff;
+    max-height:92vh; overflow-y:auto; }
+  .form-group{ margin-bottom:12px; }
+  .form-label{ display:block; margin-bottom:4px; font-weight:bold; }
+  .form-input,.form-select,.form-textarea{ width:100%; padding:8px; border:2px double var(--line);
+    background:#333; color:#fff; font-family:inherit; font-size:16px; }
+  .modal-actions{ display:flex; gap:12px; margin-top:16px; flex-wrap:wrap; }
+  #login-screen{ position:fixed; inset:0; background:rgba(0,0,0,.9); z-index:2000;
+    display:flex; align-items:center; justify-content:center; padding:12px; }
+  .login-box{ background:#222; border:2px double var(--line); padding:32px; text-align:center; max-width:360px; }
+  .login-input{ width:100%; padding:10px; margin:12px 0; border:2px double var(--line);
+    background:#333; color:#fff; font-size:16px; }
+  ul.list-panel{ list-style:none; padding:0; margin:0; max-height:340px; overflow-y:auto; }
+  li.list-item{ border:1px solid var(--line); padding:8px; margin-bottom:6px;
+    background:rgba(0,0,0,.3); }
+  li.list-item.clickable{ cursor:pointer; }
+  li.list-item.clickable:hover{ background:rgba(255,255,255,.08); }
+  .save-status{ font-size:.9em; color:#ccc; }
+  .sub-tabs{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<div class="board-bg"><div class="chalk-dust"></div></div>
+
+<div id="login-screen">
+  <div class="login-box">
+    <h2>Вход в админку</h2>
+    <p>Пароль по умолчанию: <b>Admin</b></p>
+    <input type="password" id="admin-password" class="login-input" placeholder="Введите пароль">
+    <button id="login-btn" class="btn primary" style="width:100%">Войти</button>
+    <div style="margin-top:12px;">
+      <button id="guest-btn" class="btn" style="width:100%">Просмотр (без пароля)</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <h1>Расписание занятий</h1>
+  <div class="top-bar">
+    <div class="calendar-widget" id="calendar-widget">
+      <div class="cal-time" id="cal-time">00:00</div>
+      <div class="cal-date" id="cal-date">--</div>
+      <div class="cal-updated" id="cal-updated">Обновлено: --</div>
+    </div>
+    <div class="school-info">
+      <div class="school-name" id="school-name"></div>
+      <div class="school-city" id="school-city"></div>
+      <a class="school-site" id="school-site-link" style="display:none" target="_blank">ШКОЛЬНЫЙ САЙТ</a>
+    </div>
+    <div class="mobile-link">На мобильную версию</div>
+  </div>
+  <div class="mode-buttons">
+    <button class="mode-btn active" data-mode="classes" onclick="setMode('classes')">КЛАССЫ</button>
+    <button class="mode-btn" data-mode="teachers" onclick="setMode('teachers')">УЧИТЕЛЯ</button>
+    <button class="mode-btn" data-mode="rooms" onclick="setMode('rooms')">КАБИНЕТЫ</button>
+  </div>
+</header>
+
+<main id="app-content"></main>
+
+<div id="lesson-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="lesson-modal-title">Урок</h3>
+    <form id="edit-lesson-form">
+      <input type="hidden" id="edit-lesson-id">
+      <div class="form-group"><label class="form-label">Время (формат 08:30–09:15)</label>
+        <input type="text" id="les-time" class="form-input" placeholder="08:30–09:15"></div>
+      <div class="form-group"><label class="form-label">Предмет</label>
+        <input type="text" id="les-subject" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Учитель</label>
+        <select id="les-teacher" class="form-select"></select></div>
+      <div class="form-group"><label class="form-label">Кабинет</label>
+        <select id="les-room" class="form-select"></select></div>
+      <div class="form-group"><label class="form-label">Тема урока</label>
+        <input type="text" id="les-topic" class="form-input"></div>
+      <div class="form-group"><label class="form-label">Домашнее задание</label>
+        <textarea id="les-hw" class="form-textarea" rows="2"></textarea></div>
+      <div class="form-group"><label class="form-label">Что перенесено</label>
+        <textarea id="les-moved" class="form-textarea" rows="2"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="lesson-save-btn">Сохранить</button>
+        <button type="button" class="btn danger" id="lesson-delete-btn">Удалить</button>
+        <button type="button" class="btn" onclick="closeModal('lesson-modal')">Отмена</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="view-lesson-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="view-lesson-title">Урок</h3>
+    <div id="view-lesson-body" style="line-height:1.7"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('view-lesson-modal')">← Назад к расписанию</button>
+    </div>
+  </div>
+</div>
+
+<div id="prompt-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="prompt-title">Введите значение</h3>
+    <input type="text" id="prompt-input" class="form-input">
+    <div class="modal-actions">
+      <button class="btn primary" id="prompt-ok">ОК</button>
+      <button class="btn" onclick="closeModal('prompt-modal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="date-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="date-title">Выберите дату</h3>
+    <input type="date" id="date-input-modal" class="form-input">
+    <div class="modal-actions">
+      <button class="btn primary" id="date-ok">ОК</button>
+      <button class="btn" onclick="closeModal('date-modal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="confirm-text">Вы уверены?</h3>
+    <div class="modal-actions">
+      <button class="btn danger" id="confirm-yes">Да</button>
+      <button class="btn" onclick="closeModal('confirm-modal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="school-modal" class="modal-overlay">
+  <div class="modal">
+    <h3 id="school-modal-title">Новая школа</h3>
+    <div class="form-group"><label class="form-label">Название школы</label>
+      <input type="text" id="school-name-input" class="form-input" placeholder="МБОУ СОШ №1"></div>
+    <div class="form-group"><label class="form-label">Город</label>
+      <input type="text" id="school-city-input" class="form-input"></div>
+    <div class="form-group"><label class="form-label">Ссылка школьного сайта</label>
+      <input type="text" id="school-site-input" class="form-input" placeholder="https://..."></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="school-save-btn">Сохранить</button>
+      <button class="btn" onclick="closeModal('school-modal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings-modal" class="modal-overlay">
+  <div class="modal">
+    <h3>Настройки</h3>
+    <div class="form-group"><label class="form-label">GitHub токен (Contents: Read and write)</label>
+      <input type="password" id="set-token" class="form-input"></div>
+    <div class="form-group"><label class="form-label">Репозиторий (например user/repo)</label>
+      <input type="text" id="set-repo" class="form-input"></div>
+    <div class="form-group"><label class="form-label">Ветка</label>
+      <input type="text" id="set-branch" class="form-input" value="main"></div>
+    <div class="form-group"><label class="form-label">Сменить пароль админки</label>
+      <input type="password" id="set-pass" class="form-input" placeholder="оставьте пустым, чтобы не менять"></div>
+    <div id="settings-status" class="save-status" style="margin-bottom:8px;"></div>
+    <div class="modal-actions">
+      <button class="btn primary" id="settings-save-btn">Сохранить</button>
+      <button class="btn" id="settings-test-btn">Проверить связь</button>
+      <button class="btn" onclick="closeModal('settings-modal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ ХЕЛПЕРЫ ============
+const $ = id => document.getElementById(id);
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const DAY_NAMES = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fmtRu = d => d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+' года';
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const monday = d => addDays(d, -((d.getDay()+6)%7));
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hash(s){ let h = 0; for(let i=0;i<s.length;i++){ h = (h<<5)-h + s.charCodeAt(i); h |= 0; } return 'h'+h; }
+function timeSort(a,b){
+  const pa = (a.time||'').split('–')[0].split(':').map(Number);
+  const pb = (b.time||'').split('–')[0].split(':').map(Number);
+  return (pa[0]*60+(pa[1]||0)) - (pb[0]*60+(pb[1]||0));
+}
+function genId(){ return String(Math.floor(1e9 + Math.random()*9e9)); }
+
+// ============ СОСТОЯНИЕ ============
+const LS_DATA='sh_sched_data', LS_PASS='sh_sched_pass', LS_SET='sh_sched_settings', LS_UPD='sh_sched_updated';
+let DATA, SETTINGS, ADMIN_OK=false, GUEST_MODE=false;
+let current = { view:null, schoolId:null, mode:'classes', obj:null, date:new Date(), school:null };
+
+function loadData(){
+  try{ DATA = JSON.parse(localStorage.getItem(LS_DATA)) || {schools:{}}; }
+  catch(e){ DATA = {schools:{}}; }
+  if(!DATA.schools) DATA.schools = {};
+}
+function saveLocal(){
+  localStorage.setItem(LS_DATA, JSON.stringify(DATA));
+  localStorage.setItem(LS_UPD, new Date().toISOString());
+  updateUpdatedLabel();
+}
+function markDirty(){
+  saveLocal();
+  if(current.view==='schoolAdmin' && SETTINGS.token && SETTINGS.repo) ghSaveSchool(current.schoolId);
+}
+function loadSettings(){
+  try{ SETTINGS = JSON.parse(localStorage.getItem(LS_SET)) || {token:'',repo:'',branch:'main'}; }
+  catch(e){ SETTINGS = {token:'',repo:'',branch:'main'}; }
+}
+function getPassHash(){
+  let h = localStorage.getItem(LS_PASS);
+  if(!h){ h = hash('Admin'); localStorage.setItem(LS_PASS,h); }
+  return h;
+}
+
+// ============ GITHUB API ============
+const ghHeaders = () => ({ 'Authorization':'Bearer '+SETTINGS.token, 'Accept':'application/vnd.github+json' });
+const ghFilePath = id => 'schools/'+id+'.json';
+
+function setSaveStatus(t){ const el = $('save-status'); if(el) el.textContent = t; }
+
+async function ghGetSha(id){
+  const url = 'https://api.github.com/repos/'+SETTINGS.repo+'/contents/'+ghFilePath(id)+'?ref='+encodeURIComponent(SETTINGS.branch||'main');
+  const r = await fetch(url, {headers: ghHeaders()});
+  if(r.status===200){ const j = await r.json(); return j.sha; }
+  return null;
+}
+async function ghSaveSchool(id){
+  if(!SETTINGS.token || !SETTINGS.repo){ setSaveStatus('Сначала настройте токен и репозиторий (⚙ Настройки)'); return; }
+  try{
+    const school = DATA.schools[id];
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(school,null,2))));
+    const sha = await ghGetSha(id);
+    const body = { message:'schedule '+id+' '+dkey(new Date()), content, branch:SETTINGS.branch||'main' };
+    if(sha) body.sha = sha;
+    const r = await fetch('https://api.github.com/repos/'+SETTINGS.repo+'/contents/'+ghFilePath(id),
+      { method:'PUT', headers: ghHeaders(), body: JSON.stringify(body) });
+    setSaveStatus(r.ok ? 'Сохранено на GitHub: schools/'+id+'.json' : 'Ошибка GitHub: HTTP '+r.status);
+  }catch(e){ setSaveStatus('Ошибка GitHub: '+e.message); }
+}
+async function ghFetchSchool(id){
+  const url = 'https://raw.githubusercontent.com/'+SETTINGS.repo+'/'+(SETTINGS.branch||'main')+'/'+ghFilePath(id);
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+
+// ============ МОДАЛКИ ============
+function openModal(id){ $(id).style.display='flex'; }
+function closeModal(id){ $(id).style.display='none'; }
+
+let promptCb = null;
+function askText(title, def, cb){
+  $('prompt-title').textContent = title;
+  $('prompt-input').value = def || '';
+  promptCb = cb;
+  openModal('prompt-modal');
+  setTimeout(()=>$('prompt-input').focus(), 50);
+}
+$('prompt-ok').onclick = () => {
+  const v = $('prompt-input').value.trim();
+  closeModal('prompt-modal');
+  if(promptCb && v!=='') promptCb(v);
+  promptCb = null;
+};
+
+let dateCb = null;
+function askDate(title, def, cb){
+  $('date-title').textContent = title;
+  $('date-input-modal').value = def || dkey(new Date());
+  dateCb = cb;
+  openModal('date-modal');
+}
+$('date-ok').onclick = () => {
+  const v = $('date-input-modal').value;
+  closeModal('date-modal');
+  if(dateCb && v) dateCb(v);
+  dateCb = null;
+};
+
+let confirmCb = null;
+function askConfirm(text, cb){
+  $('confirm-text').textContent = text;
+  confirmCb = cb;
+  openModal('confirm-modal');
+}
+$('confirm-yes').onclick = () => { closeModal('confirm-modal'); if(confirmCb) confirmCb(); confirmCb=null; };
+
+// ============ ВХОД ============
+$('login-btn').onclick = () => {
+  if(hash($('admin-password').value) === getPassHash()){
+    ADMIN_OK = true; GUEST_MODE = false;
+    $('login-screen').style.display='none';
+    route();
+  } else alert('Неверный пароль');
+};
+$('admin-password').addEventListener('keydown', e => { if(e.key==='Enter') $('login-btn').onclick(); });
+$('guest-btn').onclick = () => {
+  GUEST_MODE = true;
+  $('login-screen').style.display='none';
+  route();
+};
+function logout(){
+  ADMIN_OK = false; GUEST_MODE = false;
+  $('login-screen').style.display='flex';
+  location.hash = '';
+}
+
+// ============ РОУТЕР ============
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('S=')){ openEmbedded(h.slice(2)); return; }
+  if(/^\d{10}$/.test(h)){ openSchoolView(h); return; }
+  if(ADMIN_OK){ $('login-screen').style.display='none'; renderAdmin(); return; }
+  if(GUEST_MODE){ $('login-screen').style.display='none'; renderViewPicker(); return; }
+  $('login-screen').style.display='flex';
+}
+window.addEventListener('hashchange', route);
+
+function openEmbedded(data){
+  try{
+    const school = JSON.parse(decodeURIComponent(data));
+    current.view='view'; current.school=school; current.schoolId=school.id||null;
+    current.mode='classes'; current.obj=(school.classes&&school.classes[0])||null;
+    current.date=new Date();
+    $('login-screen').style.display='none';
+    fillSchoolHeader(school);
+    renderView();
+  }catch(e){ alert('Ссылка повреждена'); }
+}
+
+async function openSchoolView(id){
+  current.view='view'; current.schoolId=id;
+  current.mode='classes'; current.date=new Date();
+  $('login-screen').style.display='none';
+  let school = DATA.schools[id] || null;
+  if(school){
+    current.school=school; current.obj=(school.classes&&school.classes[0])||null;
+    fillSchoolHeader(school); renderView();
+  }
+  if(SETTINGS.repo){
+    try{
+      const fresh = await ghFetchSchool(id);
+      if(fresh && fresh.classes){
+        current.school=fresh; current.obj=(fresh.classes&&fresh.classes[0])||null;
+        DATA.schools[id]=fresh; saveLocal();
+        fillSchoolHeader(fresh); renderView();
+      }
+    }catch(e){ /* файла нет — работаем с локальной копией */ }
+  }
+  if(!current.school){ alert('Школа '+id+' не найдена'); location.hash=''; }
+}
+
+function fillSchoolHeader(school){
+  $('school-name').textContent = school.name || ('Школа '+(school.id||''));
+  $('school-city').textContent = school.city || '';
+  const link = $('school-site-link');
+  if(school.site){ link.href = school.site; link.style.display='inline'; }
+  else link.style.display='none';
+}
+
+// ============ АДМИНКА: СПИСОК ШКОЛ ============
+function renderAdmin(){
+  current.view='admin';
+  let html = '<div class="controls-row">'
+    +'<button class="btn primary" onclick="openCreateSchool()">+ Создать школу</button>'
+    +'<button class="btn" onclick="openSettings()">⚙ Настройки</button>'
+    +'<button class="btn" onclick="downloadBackup()">Скачать копию</button>'
+    +'<label class="btn" style="cursor:pointer">Загрузить копию<input type="file" accept=".json" hidden onchange="uploadBackup(this)"></label>'
+    +'<button class="btn" onclick="logout()">Выйти</button></div>'
+    +'<h2 style="font-weight:normal">Школы</h2><ul class="list-panel" id="school-list">';
+  const ids = Object.keys(DATA.schools);
+  if(!ids.length) html += '<li class="list-item" style="cursor:default">Пока нет ни одной школы. Нажмите «+ Создать школу».</li>';
+  ids.forEach(id=>{
+    const s = DATA.schools[id];
+    html += '<li class="list-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'
+      +'<span style="flex:1"><b>'+esc(s.name||'Школа')+'</b> <small>· '+esc(s.city||'')+' · ID '+id+'</small></span>'
+      +'<button class="btn" onclick="location.hash=\''+id+'\'">Просмотр</button>'
+      +'<button class="btn primary" onclick="openSchoolAdmin(\''+id+'\')">Открыть</button>'
+      +'<button class="btn danger" onclick="deleteSchool(\''+id+'\')">Удалить</button></li>';
+  });
+  html += '</ul>';
+  $('app-content').innerHTML = html;
+  $('calendar-widget').style.display='block';
+}
+
+function openCreateSchool(){
+  $('school-modal-title').textContent = 'Новая школа';
+  $('school-name-input').value=''; $('school-city-input').value=''; $('school-site-input').value='';
+  $('school-save-btn').onclick = () => {
+    let id = genId();
+    while(DATA.schools[id]) id = genId();
+    DATA.schools[id] = { id, name:$('school-name-input').value.trim()||'Школа '+id,
+      city:$('school-city-input').value.trim(), site:$('school-site-input').value.trim(),
+      classes:[], teachers:[], rooms:[], schedule:{} };
+    saveLocal();
+    closeModal('school-modal');
+    ghSaveSchool(id);
+    openSchoolAdmin(id);
+  };
+  openModal('school-modal');
+}
+function editSchool(){
+  const s = DATA.schools[current.schoolId];
+  $('school-modal-title').textContent = 'Редактировать школу';
+  $('school-name-input').value=s.name; $('school-city-input').value=s.city||''; $('school-site-input').value=s.site||'';
+  $('school-save-btn').onclick = () => {
+    s.name = $('school-name-input').value.trim()||s.name;
+    s.city = $('school-city-input').value.trim();
+    s.site = $('school-site-input').value.trim();
+    markDirty(); closeModal('school-modal'); renderSchoolAdmin();
+  };
+  openModal('school-modal');
+}
+function deleteSchool(id){
+  askConfirm('Удалить школу '+id+' со всеми данными?', ()=>{
+    delete DATA.schools[id]; markDirty(); renderAdmin();
+  });
+}
+
+// ============ АДМИНКА: СТРАНИЦА ШКОЛЫ ============
+function openSchoolAdmin(id){
+  current.view='schoolAdmin'; current.schoolId=id;
+  current.mode='classes'; current.obj=(DATA.schools[id].classes[0])||null;
+  current.date=new Date();
+  fillSchoolHeader(DATA.schools[id]);
+  renderSchoolAdmin();
+}
+function renderSchoolAdmin(){
+  const s = DATA.schools[current.schoolId];
+  if(!s){ renderAdmin(); return; }
+  let html = '<div class="controls-row">'
+    +'<button class="btn" onclick="location.hash=\'\';renderAdmin()">← Назад</button>'
+    +'<button class="btn" onclick="editSchool()">✎ Школа</button>'
+    +'<button class="btn" onclick="openSettings()">⚙ Настройки</button>'
+    +'<button class="btn primary" onclick="ghSaveSchool(\''+current.schoolId+'\')">Сохранить на GitHub</button>'
+    +'<span class="save-status" id="save-status"></span></div>'
+    +'<div class="sub-tabs">'
+    +'<button class="btn '+(current.mode==='classes'?'primary':'')+'" onclick="current.mode=\'classes\';renderSchoolAdmin()">Классы</button>'
+    +'<button class="btn '+(current.mode==='teachers'?'primary':'')+'" onclick="current.mode=\'teachers\';renderSchoolAdmin()">Учителя</button>'
+    +'<button class="btn '+(current.mode==='rooms'?'primary':'')+'" onclick="current.mode=\'rooms\';renderSchoolAdmin()">Кабинеты</button>'
+    +'</div>'
+    + renderListBlock()
+    + (current.obj ? renderCalendarNav()+renderTimetable(true) : '<p>Добавьте хотя бы один класс или выберите объект выше.</p>');
+  $('app-content').innerHTML = html;
+}
+function renderListBlock(){
+  const s = DATA.schools[current.schoolId];
+  const map = { classes:'Классы (например 7А)', teachers:'Учителя (ФИО)', rooms:'Кабинеты (номера)' };
+  const arr = s[current.mode] || [];
+  let html = '<h3 style="font-weight:normal">'+map[current.mode]+'</h3>'
+    +'<button class="btn" onclick="addListItem()">+ Добавить</button><ul class="list-panel">';
+  arr.forEach((v,i)=>{
+    html += '<li class="list-item clickable" style="display:flex;gap:8px;align-items:center">'
+      +'<span style="flex:1" onclick="pickListObj('+i+')">'+esc(v)+'</span>'
+      +'<button class="btn" onclick="editListItem('+i+')">✎</button>'
+      +'<button class="btn danger" onclick="delListItem('+i+')">×</button></li>';
+  });
+  return html+'</ul>';
+}
+function pickListObj(i){
+  current.obj = DATA.schools[current.schoolId][current.mode][i];
+  renderSchoolAdmin();
+}
+function addListItem(){
+  askText('Добавить', '', v=>{
+    const s = DATA.schools[current.schoolId];
+    if(!s[current.mode]) s[current.mode]=[];
+    if(!s[current.mode].includes(v)) s[current.mode].push(v);
+    if(current.mode==='classes' && !s.schedule[v]) s.schedule[v]={};
+    if(!current.obj) current.obj = v;
+    markDirty(); renderSchoolAdmin();
+  });
+}
+function editListItem(i){
+  const s = DATA.schools[current.schoolId];
+  askText('Изменить', s[current.mode][i], v=>{
+    const old = s[current.mode][i];
+    s[current.mode][i] = v;
+    if(current.mode==='classes' && old!==v && s.schedule[old]){
+      s.schedule[v] = s.schedule[old]; delete s.schedule[old];
+      if(current.obj===old) current.obj=v;
+    }
+    markDirty(); renderSchoolAdmin();
+  });
+}
+function delListItem(i){
+  const s = DATA.schools[current.schoolId];
+  const v = s[current.mode][i];
+  askConfirm('Удалить «'+v+'»?', ()=>{
+    s[current.mode].splice(i,1);
+    if(current.mode==='classes') delete s.schedule[v];
+    if(current.obj===v) current.obj = s[current.mode][0]||null;
+    markDirty(); renderSchoolAdmin();
+  });
+}
+
+// ============ КАЛЕНДАРЬ И ТАБЛИЦА ============
+function renderCalendarNav(){
+  const d = current.date;
+  return '<div class="date-nav">'
+    +'<button class="nav-btn" onclick="shiftDate(-1)">←</button>'
+    +'<input type="date" id="date-input" value="'+dkey(d)+'" onchange="setDate(this.value)">'
+    +'<button class="nav-btn" onclick="shiftDate(1)">→</button>'
+    +'<button class="btn" onclick="setDate(dkey(new Date()))">Сегодня</button>'
+    +'<span>'+DAY_NAMES[d.getDay()]+', '+fmtRu(d)+'</span></div>';
+}
+function shiftDate(n){ current.date = addDays(current.date, n); rerenderTimetable(); }
+function setDate(v){ if(v){ current.date = new Date(v+'T00:00:00'); rerenderTimetable(); } }
+function rerenderTimetable(){
+  if(current.view==='schoolAdmin') renderSchoolAdmin(); else renderView();
+}
+function getDayLessons(cls, key){
+  if(!current.school || !current.school.schedule || !current.school.schedule[cls]) return [];
+  return current.school.schedule[cls][key] || [];
+}
+function matchesObj(les){
+  if(current.mode==='classes') return true;
+  if(current.mode==='teachers') return les.teacher===current.obj;
+  return les.room===current.obj;
+}
+function setDayLessons(cls, key, arr){
+  const sch = current.school.schedule;
+  if(!sch[cls]) sch[cls] = {};
+  if(arr.length) sch[cls][key] = arr; else delete sch[cls][key];
+}
+function weekTimes(cls, start){
+  const set = new Set();
+  for(let i=0;i<6;i++){
+    getDayLessons(cls, dkey(addDays(start,i)))
+      .filter(matchesObj).forEach(l=>set.add(l.time));
+  }
+  return Array.from(set).sort(timeSort);
+}
+function renderTimetable(isAdmin){
+  const cls = current.obj;
+  const start = monday(current.date);
+  const times = weekTimes(cls, start);
+  let html = '<div class="table-wrap"><table class="timetable"><tr><th>Урок</th>';
+  for(let i=0;i<6;i++) html += '<th>'+DAY_NAMES[(i+1)%7]+', '+addDays(start,i).getDate()+'</th>';
+  html += '</tr>';
+  if(!times.length){
+    html += '<tr><td colspan="7" style="text-align:center;padding:20px">На этой неделе уроков нет. '
+      +(isAdmin?'Кликните по клетке дня, чтобы добавить урок.':'')+'</td></tr>';
+  } else {
+    times.forEach(t=>{
+      html += '<tr><td class="time-col"><b>'+esc(t)+'</b></td>';
+      for(let i=0;i<6;i++){
+        const k = dkey(addDays(start,i));
+        const day = getDayLessons(cls,k);
+        const les = day.filter(l=>l.time===t && matchesObj(l));
+        html += '<td class="day-cell" data-date="'+k+'" data-time="'+esc(t)+'" data-admin="'+isAdmin+'">';
+        les.forEach(l=>{
+          const li = day.indexOf(l);
+          html += '<div class="lesson-item" data-li="'+li+'" data-date="'+k+'" data-admin="'+isAdmin+'">'
+            +'<b>'+esc(l.subject||'')+'</b><br><span class="lesson-time">'+esc(l.time)+'</span>'
+            +(l.room?' · каб. '+esc(l.room):'')+(l.teacher?' · '+esc(l.teacher):'')+'</div>';
+        });
+        html += '</td>';
+      }
+      html += '</tr>';
+    });
+  }
+  html += '</table></div>';
+  if(isAdmin){
+    html += '<div class="controls-row" style="margin-top:12px">'
+      +'<button class="btn" onclick="copyDay()">Копировать этот день на дату…</button>'
+      +'<button class="btn" onclick="copyWeek()">Копировать эту неделю каждую неделю до даты…</button>'
+      +'<button class="btn danger" onclick="clearDay()">Очистить день</button></div>';
+  }
+  setTimeout(()=>{
+    document.querySelectorAll('.day-cell').forEach(cell=>{
+      cell.onclick = e => {
+        const item = e.target.closest('.lesson-item');
+        if(item){ openLessonById(item.dataset.date, +item.dataset.li, item.dataset.admin==='true'); }
+        else if(cell.dataset.admin==='true'){ openEditLesson(cell.dataset.date, cell.dataset.time, null); }
+      };
+    });
+  },0);
+  return html;
+}
+
+// ============ УРОКИ ============
+function fillSelect(sel, arr, val){
+  sel.innerHTML = '<option value="">— не указан —</option>'
+    + arr.map(v=>'<option value="'+esc(v)+'"'+(v===val?' selected':'')+'>'+esc(v)+'</option>').join('');
+  if(val && !arr.includes(val)) sel.insertAdjacentHTML('beforeend','<option value="'+esc(val)+'" selected>'+esc(val)+'</option>');
+}
+function openEditLesson(dateKey, time, lessonIndex){
+  if(current.mode!=='classes'){ alert('Добавляйте уроки в режиме «Классы»'); return; }
+  const s = DATA.schools[current.schoolId];
+  const cls = current.obj;
+  const les = lessonIndex===null
+    ? { time, subject:'', teacher:'', room:'', topic:'', hw:'', moved:'' }
+    : getDayLessons(cls,dateKey)[lessonIndex];
+  $('lesson-modal-title').textContent = (lessonIndex===null?'Новый урок — ':'Редактировать урок — ')+cls+', '+dateKey;
+  $('les-time').value = les.time||'';
+  $('les-subject').value = les.subject||'';
+  fillSelect($('les-teacher'), s.teachers||[], les.teacher);
+  fillSelect($('les-room'), s.rooms||[], les.room);
+  $('les-topic').value = les.topic||'';
+  $('les-hw').value = les.hw||'';
+  $('les-moved').value = les.moved||'';
+  $('lesson-delete-btn').style.display = lessonIndex===null ? 'none' : '';
+  $('lesson-save-btn').onclick = () => {
+    const arr = getDayLessons(cls,dateKey).slice();
+    const obj = {
+      time: $('les-time').value.trim(),
+      subject: $('les-subject').value.trim(),
+      teacher: $('les-teacher').value,
+      room: $('les-room').value,
+      topic: $('les-topic').value.trim(),
+      hw: $('les-hw').value.trim(),
+      moved: $('les-moved').value.trim()
+    };
+    if(!obj.time){ alert('Укажите время'); return; }
+    if(lessonIndex===null) arr.push(obj); else arr[lessonIndex] = obj;
+    setDayLessons(cls,dateKey, arr.sort(timeSort));
+    markDirty(); closeModal('lesson-modal'); renderSchoolAdmin();
+  };
+  $('lesson-delete-btn').onclick = () => {
+    askConfirm('Удалить урок?', ()=>{
+      const arr = getDayLessons(cls,dateKey).slice();
+      arr.splice(lessonIndex,1);
+      setDayLessons(cls,dateKey,arr);
+      markDirty(); closeModal('lesson-modal'); renderSchoolAdmin();
+    });
+  };
+  openModal('lesson-modal');
+}
+function openLessonById(dateKey, lessonIndex, isAdmin){
+  if(isAdmin){
+    const cls=current.obj;
+    const les=getDayLessons(cls,dateKey)[lessonIndex];
+    openEditLesson(dateKey, les.time, lessonIndex);
+    return;
+  }
+  const les = getDayLessons(current.obj, dateKey)[lessonIndex];
+  if(!les) return;
+  $('view-lesson-title').textContent = les.subject || 'Урок';
+  $('view-lesson-body').innerHTML = ''
+    +'<p><b>Время:</b> '+esc(les.time)+'</p>'
+    +'<p><b>Учитель:</b> '+(esc(les.teacher)||'—')+'</p>'
+    +'<p><b>Кабинет:</b> '+(esc(les.room)||'—')+'</p>'
+    +(les.topic?'<p><b>Тема урока:</b> '+esc(les.topic)+'</p>':'')
+    +(les.hw?'<p><b>Домашнее задание:</b> '+esc(les.hw)+'</p>':'')
+    +(les.moved?'<p><b>Что перенесено:</b> '+esc(les.moved)+'</p>':'');
+  openModal('view-lesson-modal');
+}
+
+// ============ КОПИРОВАНИЕ ============
+function copyDay(){
+  askDate('Копировать день '+dkey(current.date)+' на дату', dkey(current.date), target=>{
+    const cls = current.obj;
+    const src = getDayLessons(cls, dkey(current.date));
+    setDayLessons(cls, target, src.map(l=>Object.assign({},l)));
+    markDirty(); rerenderTimetable();
+  });
+}
+function copyWeek(){
+  askDate('Повторять эту неделю каждую неделю до даты', dkey(addDays(current.date,7)), target=>{
+    const cls = current.obj;
+    const start = monday(current.date);
+    const end = new Date(target+'T00:00:00');
+    for(let i=0;i<6;i++){
+      const src = getDayLessons(cls, dkey(addDays(start,i)));
+      if(!src.length) continue;
+      let t = addDays(start, i);
+      while(t <= end){
+        setDayLessons(cls, dkey(t), src.map(l=>Object.assign({},l)));
+        t = addDays(t, 7);
+      }
+    }
+    markDirty(); rerenderTimetable();
+  });
+}
+function clearDay(){
+  askConfirm('Очистить все уроки дня '+dkey(current.date)+'?', ()=>{
+    setDayLessons(current.obj, dkey(current.date), []);
+    markDirty(); rerenderTimetable();
+  });
+}
+
+// ============ РЕЖИМ ПРОСМОТРА ============
+function setMode(m){
+  current.mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===m));
+  const list = current.view==='view' ? (current.school?current.school[m]||[]:[]) : (DATA.schools[current.schoolId]?DATA.schools[current.schoolId][m]||[]:[]);
+  current.obj = (current.obj && list.includes(current.obj)) ? current.obj : (list[0]||null);
+  if(current.view==='view') renderView(); else renderSchoolAdmin();
+}
+function renderViewPicker(){
+  const ids = Object.keys(DATA.schools);
+  $('app-content').innerHTML = '<h2 style="text-align:center;font-weight:normal">Выберите школу</h2>'
+    +'<ul class="list-panel" style="max-width:480px;margin:0 auto">'
+    +(ids.length? ids.map(id=>'<li class="list-item clickable" style="text-align:center" onclick="location.hash=\''+id+'\'">'
+        +esc(DATA.schools[id].name)+' ('+id+')</li>').join('')
+      : '<li class="list-item" style="text-align:center;cursor:default">Школ пока нет. Откройте сайт по ссылке вида сайт/#1234567890 или войдите в админку.</li>')
+    +'</ul><p style="text-align:center;margin-top:16px"><button class="btn" onclick="location.reload()">← Назад</button></p>';
+}
+function renderView(){
+  const s = current.school;
+  if(!s){ renderViewPicker(); return; }
+  fillSchoolHeader(s);
+  const list = s[current.mode]||[];
+  if(!current.obj || !list.includes(current.obj)) current.obj = list[0]||null;
+  let html = '<div class="controls-row">'
+    +'<button class="btn" onclick="backFromView()">← Назад</button>'
+    +'<select id="obj-select" class="form-select" style="max-width:220px" onchange="current.obj=this.value;renderView()">'
+    + list.map(v=>'<option value="'+esc(v)+'"'+(v===current.obj?' selected':'')+'>'+esc(v)+'</option>').join('')
+    +'</select>'
+    +'<button class="btn" onclick="copySchoolLink()">📋 Ссылка на школу</button>'
+    +'<button class="btn" onclick="copyFullLink()">📋 Ссылка с данными</button></div>'
+    + renderCalendarNav()
+    + (current.obj ? renderTimetable(false) : '<p>Для этого раздела пока нет данных.</p>');
+  $('app-content').innerHTML = html;
+}
+function backFromView(){
+  if(location.hash) location.hash='';
+  if(ADMIN_OK) renderAdmin(); else renderViewPicker();
+}
+function copySchoolLink(){
+  const url = location.origin==='null' ? location.pathname+'#'+current.schoolId
+    : location.origin+location.pathname+'#'+current.schoolId;
+  navigator.clipboard.writeText(url).then(()=>alert('Ссылка скопирована: '+url));
+}
+function copyFullLink(){
+  const data = encodeURIComponent(JSON.stringify(current.school));
+  const url = location.origin==='null' ? location.pathname+'#S='+data
+    : location.origin+location.pathname+'#S='+data;
+  navigator.clipboard.writeText(url).then(()=>alert('Полная ссылка скопирована (данные вшиты в неё)'));
+}
+
+// ============ РЕЗЕРВНЫЕ КОПИИ ============
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify(DATA,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'raspisanie-backup-'+dkey(new Date())+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function uploadBackup(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      if(!d.schools) throw new Error('bad');
+      DATA = d; markDirty();
+      alert('Копия загружена');
+      if(current.view==='schoolAdmin') renderSchoolAdmin(); else renderAdmin();
+    }catch(e){ alert('Файл повреждён'); }
+  };
+  r.readAsText(f);
+}
+
+// ============ НАСТРОЙКИ ============
+function openSettings(){
+  $('set-token').value = SETTINGS.token||'';
+  $('set-repo').value = SETTINGS.repo||'';
+  $('set-branch').value = SETTINGS.branch||'main';
+  $('set-pass').value='';
+  $('settings-status').textContent='';
+  $('settings-save-btn').onclick = () => {
+    SETTINGS.token = $('set-token').value.trim();
+    SETTINGS.repo = $('set-repo').value.trim();
+    SETTINGS.branch = $('set-branch').value.trim()||'main';
+    const p = $('set-pass').value;
+    if(p) localStorage.setItem(LS_PASS, hash(p));
+    localStorage.setItem(LS_SET, JSON.stringify(SETTINGS));
+    $('settings-status').textContent = 'Настройки сохранены (токен только в localStorage)';
+  };
+  $('settings-test-btn').onclick = async () => {
+    const t = $('set-token').value.trim(),
+          rp = $('set-repo').value.trim();
+    const st = $('settings-status');
+    if(!rp){ st.textContent = 'Впишите репозиторий в формате user/repo'; return; }
+    st.textContent = 'Проверяю…';
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>ctrl.abort(), 10000);
+    const H = t ? {'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'}
+                : {'Accept':'application/vnd.github+json'};
+    try{
+      const r = await fetch('https://api.github.com/repos/'+rp, {headers:H, signal:ctrl.signal});
+      clearTimeout(timer);
+      if(r.ok) st.textContent = '✓ Связь есть: репозиторий найден';
+      else if(r.status===401) st.textContent = 'Токен неверный или устарел (401)';
+      else if(r.status===404) st.textContent = 'Репозиторий не найден или токен без доступа (404)';
+      else st.textContent = 'GitHub ответил HTTP '+r.status;
+    }catch(e){
+      clearTimeout(timer);
+      if(e.name==='AbortError') st.textContent = 'Таймаут 10 с — GitHub недоступен из этой сети';
+      else st.textContent = 'Сеть блокирует запрос (Failed to fetch): DNS, провайдер, расширение или открыто как file://';
+    }
+  };
+  openModal('settings-modal');
+}
+
+// ============ ЧАСЫ ============
+function tickClock(){
+  const n = new Date();
+  $('cal-time').textContent = pad(n.getHours())+':'+pad(n.getMinutes());
+  $('cal-date').textContent = fmtRu(n);
+}
+function updateUpdatedLabel(){
+  const iso = localStorage.getItem(LS_UPD);
+  if(!iso){ $('cal-updated').textContent = 'Обновлено: —'; return; }
+  const d = new Date(iso), now = new Date();
+  const sameDay = dkey(d)===dkey(now);
+  $('cal-updated').textContent = 'Обновлено '+(sameDay?'сегодня в ':d.getDate()+' '+MONTHS[d.getMonth()]+' в ')
+    + pad(d.getHours())+':'+pad(d.getMinutes());
+}
+setInterval(tickClock, 1000);
+
+// ============ СТАРТ ============
+loadData(); loadSettings(); tickClock(); updateUpdatedLabel(); route();
+</script>
+</body>
+</html>
