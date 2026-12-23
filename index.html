@@ -3,425 +3,424 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Расписание школы</title>
+<title>Расписания школы</title>
 <style>
-:root{--b:#2f6fed;--bg:#f2f5fa;--tx:#1c2733;--mut:#66768a;--br:#dbe3ee}
-*{box-sizing:border-box}
-body{font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);margin:0}
-.wrap{max-width:1020px;margin:0 auto;padding:16px}
-.top{background:linear-gradient(120deg,#2f6fed,#7b3ff2);color:#fff;border-radius:16px;padding:20px 22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{margin:0;font-size:22px}
-.top .sub{opacity:.85;font-size:13px}
-.card{background:#fff;border:1px solid var(--br);border-radius:14px;padding:18px;margin-bottom:16px}
-h2{font-size:18px;margin:0 0 12px}
-h3{margin:0 0 12px;font-size:17px}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--br);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;margin-bottom:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PT Sans",Arial,sans-serif;background:#eef2f6;color:#1d2b3a;font-size:16px;min-height:100vh}
+header{background:#1f4e79;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;font-weight:600}
+header .sp{flex:1}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px}
+.card{background:#fff;border:1px solid #d8e0ea;border-radius:10px;padding:16px;margin-bottom:14px}
+button{font-family:inherit;font-size:15px;border:none;border-radius:8px;padding:9px 14px;cursor:pointer;background:#e6ecf3;color:#1d2b3a;transition:background .15s}
+button:hover{background:#d5dfeb}
+button:focus-visible{outline:2px solid #1f4e79;outline-offset:2px}
+button.pri{background:#1f4e79;color:#fff}
+button.pri:hover{background:#173a5c}
+button.dan{background:#fbe9e9;color:#a03030}
+button.dan:hover{background:#f5d4d4}
+button.mini{padding:4px 9px;font-size:13px;border-radius:6px}
+input,select,textarea{font-family:inherit;font-size:15px;padding:8px 10px;border:1px solid #c4d0dd;border-radius:8px;background:#fff;color:#1d2b3a;width:100%}
 textarea{min-height:70px;resize:vertical}
-label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
-.btn{display:inline-block;background:var(--b);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
-.btn:hover{filter:brightness(1.08)}
-.btn.gray{background:#eef2f8;color:var(--tx)}
-.btn.red{background:#e5484d}
-.btn.sm{padding:6px 12px;font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input,.row select{margin:0}
-.list{list-style:none;margin:10px 0 0;padding:0}
-.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--br);border-radius:10px;margin-bottom:8px;background:#fbfcfe}
-.twrap{overflow-x:auto}
-table.tt{border-collapse:collapse;width:100%;min-width:680px}
-.tt th,.tt td{border:1px solid var(--br);padding:0;font-size:14px}
-.tt thead th{background:#eef2f8;padding:8px 6px;font-size:13px}
-.tt th.tm{background:#eef2f8;padding:8px 10px;font-size:13px;white-space:nowrap;min-width:96px}
-td.cell{padding:8px 8px;cursor:pointer;background:#fff;min-width:110px;vertical-align:top}
-td.cell:hover{background:#eef4ff}
-td.cell b{display:block;font-size:14px}
-td.cell span{display:block;font-size:11px;color:var(--mut);margin-top:2px}
-td.empty{padding:8px;text-align:center;color:#b8c4d4;cursor:pointer;min-width:110px}
-td.empty:hover{background:#f4f8ff;color:var(--b)}
+label{display:block;font-size:13px;color:#5a6b7d;margin:10px 0 4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1;min-width:120px}
+.row .auto{flex:0 0 auto}
+ul.clean{list-style:none}
+li.item{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #edf1f6;flex-wrap:wrap}
+li.item:last-child{border-bottom:none}
+li.item .grow{flex:1;min-width:140px}
+.mut{color:#5a6b7d;font-size:13px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{border:1px solid var(--br);background:#fff;border-radius:10px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
-.tabs button.on{background:var(--b);color:#fff;border-color:var(--b)}
-.seg{display:inline-flex;border:1px solid var(--br);border-radius:10px;overflow:hidden;margin-bottom:10px}
-.seg button{border:0;background:#fff;padding:8px 16px;font-size:14px;cursor:pointer;font-family:inherit}
-.seg button.on{background:var(--b);color:#fff}
-.tag{background:#ffffff33;border:1px solid #ffffff55;border-radius:999px;padding:4px 12px;font-size:12px;color:#fff}
-.pill{background:#eef2f8;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--mut)}
-.modal{position:fixed;inset:0;background:rgba(15,30,50,.45);display:flex;align-items:center;justify-content:center;z-index:10;padding:14px}
-.hidden{display:none}
-.modal-box{background:#fff;border-radius:16px;padding:20px;max-width:500px;width:100%;max-height:88vh;overflow:auto}
-.drow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--br);font-size:15px}
-.drow span{color:var(--mut)}
-.note{background:#fff8e6;border:1px solid #f5dfa0;border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
-.note.blue{background:#eef4ff;border-color:#c4d6f8}
-.hint{color:var(--mut);font-size:14px}
-.mut{color:var(--mut);font-size:12px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2733;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:20}
-a{color:var(--b)}
-.empty-page{text-align:center;padding:60px 16px;color:var(--mut)}
+.tabs button{border-radius:8px}
+.tabs button.on{background:#1f4e79;color:#fff}
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.nav .d{font-weight:600;min-width:200px;text-align:center}
+.lesson{border:1px solid #d8e0ea;border-left:4px solid #1f4e79;border-radius:8px;padding:10px 12px;margin-bottom:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff}
+.lesson .t{font-weight:700;min-width:90px}
+.lesson .grow{flex:1;min-width:150px}
+.lesson .s{font-size:17px;font-weight:600}
+.dayhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto;z-index:10}
+.modal{background:#fff;border-radius:12px;max-width:520px;width:100%;padding:20px;margin-top:4vh}
+.kv{margin:8px 0;padding:8px 10px;background:#f4f7fa;border-radius:8px}
+.kv b{display:block;font-size:12px;color:#5a6b7d;font-weight:600;margin-bottom:2px}
+.kv span{font-size:16px}
+.back{margin-bottom:12px}
+.err{background:#fbe9e9;color:#a03030;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.ok{background:#e6f5e9;color:#1d6b34;border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+.note{font-size:13px;color:#5a6b7d;margin-top:8px;line-height:1.45}
+.big{font-size:18px;font-weight:700}
+.biglink{word-break:break-all;font-size:12px;background:#f4f7fa;border-radius:8px;padding:8px}
+@media(max-width:600px){header{padding:12px}.wrap{padding:12px 10px 50px}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
-<div class="modal hidden" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modalBox"></div></div>
-<div id="toast" class="hidden"></div>
+<div id="app"></div>
+<div id="modal"></div>
 <script>
-const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб'];
-const DAYSF=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
-const DEF_SLOTS=['8:30–9:15','9:25–10:10','10:30–11:15','11:35–12:20','12:40–13:25','13:45–14:30','14:40–15:25'];
-const LS='schoolSchedDB_v1';
-let db;
-try{db=JSON.parse(localStorage.getItem(LS))||{}}catch(e){db={}}
-if(!db.schools)db.schools={};
-function save(){localStorage.setItem(LS,JSON.stringify(db))}
-function $(s){return document.querySelector(s)}
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.remove('hidden');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.add('hidden'),2200)}
-function openModal(h){$('#modalBox').innerHTML=h;$('#modal').classList.remove('hidden')}
-function closeModal(){$('#modal').classList.add('hidden')}
-function pack(s){return JSON.parse(JSON.stringify({id:s.id,name:s.name,classes:s.classes,rooms:s.rooms,teachers:s.teachers,slots:s.slots,sched:s.sched,pw:s.pw||null}))}
-function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
-function dec(s){return JSON.parse(decodeURIComponent(escape(atob(s))))}
-function copyText(t,msg){
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg)).catch(()=>prompt('Скопируйте вручную:',t))}
-  else prompt('Скопируйте вручную:',t);
-}
-function cur(){return db.schools[st.school]}
-let st={pw:false,school:null,tab:'cls',cls:'',vmode:'cls',vsel:'',vdata:null,oldDay:null,oldSlot:null};
+'use strict';
+var db=null;
+var S={view:'login',auth:false,schoolId:null,tab:'cls',clsId:null,date:null,pub:null,pubId:null,only:null,pubMode:'c',pubTarget:0,pubDate:null,editId:null,copyOpen:false,card:null,pubList:[],msg:null};
+var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var DOW=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 
-/* ---------- Роутер ---------- */
-function route(){
-  const h=location.hash.slice(1);
-  closeModal();
-  if(/^S=/.test(h)){
-    try{openView(dec(h.slice(2)))}catch(e){showNotFound('Не удалось прочитать код школы в ссылке.')}
-  }else if(/^\d+$/.test(h)){
-    const sch=db.schools[h];
-    if(sch)openView(pack(sch));
-    else showNotFound('Школа с таким номером не найдена в этом браузере. Откройте полную ссылку от администратора или вставьте код школы вручную.');
-  }else{
-    if(st.pw)showSchools();else showLogin();
-  }
-}
-window.addEventListener('hashchange',route);
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function save(){try{localStorage.setItem('sched_db',JSON.stringify(db))}catch(e){}}
+function load(){try{db=JSON.parse(localStorage.getItem('sched_db'))}catch(e){db=null}if(!db||typeof db!=='object'||!db.schools)db={pass:'Admin',schools:{}}}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function uid(){return 'L'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}
+function b64e(s){return btoa(unescape(encodeURIComponent(s)))}
+function b64d(s){return decodeURIComponent(escape(atob(s)))}
+function fmtDate(d){if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return '';var p=d.split('-');var dt=new Date(+p[0],+p[1]-1,+p[2]);return (+p[2])+' '+MON[+p[1]-1]+' '+p[0]+', '+DOW[dt.getDay()]}
+function shiftDate(d,n){var p=d.split('-');var dt=new Date(+p[0],+p[1]-1,+p[2]);dt.setDate(dt.getDate()+n);return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2)+'-'+('0'+dt.getDate()).slice(-2)}
+function sortLessons(a){return a.slice().sort(function(x,y){var t1=(x.time||'').slice(0,5);var t2=(y.time||'').slice(0,5);return t1<t2?-1:t1>t2?1:0})}
+function base(){return location.href.split('#')[0]}
 
-/* ---------- Вход ---------- */
-function showLogin(){
-  $('#app').innerHTML=`
-  <div class="card" style="max-width:420px;margin:60px auto;text-align:center">
-    <h1 style="font-size:26px;margin:0 0 6px">Расписание школы</h1>
-    <p class="hint" style="margin-bottom:18px">Вход для администратора</p>
-    <input id="pw" type="password" placeholder="Пароль" onkeydown="if(event.key==='Enter')tryPw()">
-    <button class="btn" style="width:100%" onclick="tryPw()">Войти</button>
-    <p class="mut" style="margin-top:14px">Ученикам и родителям — откройте ссылку школы от администратора.</p>
-  </div>`;
-  setTimeout(()=>$('#pw').focus(),50);
-}
-function tryPw(){
-  if($('#pw').value==='Admin'){st.pw=true;showSchools()}
-  else toast('Неверный пароль');
+function render(){
+ var app=document.getElementById('app');var md=document.getElementById('modal');md.innerHTML='';
+ var h='';
+ if(S.view==='login')h=vLogin();
+ else if(S.view==='panel')h=vPanel();
+ else if(S.view==='school')h=vSchool();
+ else if(S.view==='nocode')h=vNocode();
+ else if(S.view==='public')h=vPublic();
+ app.innerHTML=h;
+ if(S.msg){var m=document.createElement('div');m.className='ok';m.textContent=S.msg;app.insertBefore(m,app.firstChild);S.msg=null;}
 }
 
-/* ---------- Список школ ---------- */
-function showSchools(){
-  const ids=Object.keys(db.schools);
-  let list=ids.length?ids.map(id=>{
-    const s=db.schools[id];
-    return `<li><div><b>${esc(s.name)}</b> <span class="pill">№ ${esc(id)}</span>
-      <div class="mut">классов: ${s.classes.length} · учителей: ${s.teachers.length}</div></div>
-      <div class="row">
-        <button class="btn sm" onclick="openSchool('${id}')">Открыть</button>
-        <button class="btn sm gray" onclick="copyLink('${id}',true)">Скопировать ссылку</button>
-        <button class="btn sm red" onclick="delSchool('${id}')">Удалить</button>
-      </div></li>`;
-  }).join(''):'<p class="hint">Школ пока нет. Создайте первую.</p>';
-  $('#app').innerHTML=`
-  <div class="top"><div><h1>Расписание школ</h1><div class="sub">Панель администратора</div></div>
-  <button class="btn gray" style="color:#1c2733" onclick="st.pw=false;route()">Выйти</button></div>
-  <div class="card">
-    <h2>Создать школу</h2>
-    <div class="row"><input id="sname" placeholder="Название школы, например: МБОУ СОШ №1" style="flex:1;min-width:220px">
-    <button class="btn" onclick="newSchool()">Создать</button></div>
-  </div>
-  <div class="card"><h2>Мои школы</h2><ul class="list">${list}</ul></div>`;
-}
-function newSchool(){
-  const name=$('#sname').value.trim();
-  if(!name){toast('Введите название школы');return}
-  let id;
-  do{id=String(Math.floor(1e9+Math.random()*9e9))}while(db.schools[id]);
-  db.schools[id]={id:id,name:name,classes:[],rooms:[],teachers:[],slots:[...DEF_SLOTS],sched:{}};
-  save();openSchool(id);
-}
-function delSchool(id){
-  if(!confirm('Удалить школу и все её расписания?'))return;
-  delete db.schools[id];save();showSchools();
-}
-function copyLink(id,full){
-  const sch=db.schools[id];if(!sch)return;
-  const base=location.origin+location.pathname;
-  const link=full?base+'#S='+enc(pack(sch)):base+'#'+id;
-  copyText(link,full?'Полная ссылка скопирована — работает у всех':'Короткая ссылка скопирована — работает в этом браузере');
+function head(title,btn){
+ return '<header><h1>'+esc(title)+'</h1><div class="sp"></div>'+(btn||'')+'</header>';
 }
 
-/* ---------- Редактор школы ---------- */
-function openSchool(id){st.school=id;st.tab='cls';st.cls='';showSchool()}
-function showSchool(){
-  const s=cur();if(!s){route();return}
-  const tabs=[['cls','Классы'],['rooms','Кабинеты'],['teach','Учителя'],['sched','Расписание'],['data','Данные']];
-  let body='';
-  if(st.tab==='cls')body=tabClasses(s);
-  else if(st.tab==='rooms')body=tabRooms(s);
-  else if(st.tab==='teach')body=tabTeachers(s);
-  else if(st.tab==='sched')body=tabSched(s);
-  else body=tabData(s);
-  $('#app').innerHTML=`
-  <div class="top"><div><h1>${esc(s.name)}</h1><div class="sub">Школа № ${esc(s.id)} · редактирование</div></div>
-  <div class="row">
-    <button class="btn gray" style="color:#1c2733" onclick="copyLink('${s.id}',true)">Скопировать ссылку</button>
-    <button class="btn gray" style="color:#1c2733" onclick="copyLink('${s.id}',false)">Ссылка (айди)</button>
-    <button class="btn gray" style="color:#1c2733" onclick="st.school=null;showSchools()">К школам</button>
-  </div></div>
-  <div class="card">
-    <div class="tabs">${tabs.map(t=>`<button class="${st.tab===t[0]?'on':''}" onclick="st.tab='${t[0]}';showSchool()">${t[1]}</button>`).join('')}</div>
-    ${body}
-  </div>`;
+function vLogin(){
+ return head('Расписания школы')+
+ '<div class="wrap"><div class="card" style="max-width:380px;margin:40px auto">'+
+ '<div class="big" style="margin-bottom:12px">Вход администратора</div>'+
+ '<label>Пароль</label><input type="password" id="pw" placeholder="Admin">'+
+ '<div style="margin-top:12px"><button class="pri" onclick="doLogin()">Войти</button></div>'+
+ '<div class="note">Пароль по умолчанию: Admin. Его можно сменить в панели.</div>'+
+ '</div></div>';
 }
-function tabClasses(s){
-  return `<h2>Классы</h2>
-  <div class="row"><input id="c_in" placeholder="Название класса, например: 7А" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')addClass()">
-  <button class="btn" onclick="addClass()">Добавить</button></div>
-  <ul class="list">${s.classes.map((c,i)=>`<li><b>${esc(c)}</b><button class="btn sm red" onclick="delItem('classes',${i})">Удалить</button></li>`).join('')||'<p class="hint">Пока пусто</p>'}</ul>`;
+function doLogin(p){
+ if(p===undefined)p=val('pw');
+ if(p===db.pass){S.auth=true;S.view='panel';render();}
+ else{S.msg=null;var app=document.getElementById('app');if(!app.querySelector('.err')){var m=document.createElement('div');m.className='err';m.textContent='Неверный пароль';app.insertBefore(m,app.firstChild);}}
 }
-function addClass(){const s=cur();const v=$('#c_in').value.trim();if(!v)return;s.classes.push(v);save();showSchool()}
-function tabRooms(s){
-  return `<h2>Кабинеты</h2>
-  <div class="row"><input id="r_in" placeholder="Кабинет, например: 204 или Химия" style="flex:1;min-width:200px" onkeydown="if(event.key==='Enter')addRoom()">
-  <button class="btn" onclick="addRoom()">Добавить</button></div>
-  <ul class="list">${s.rooms.map((r,i)=>`<li><b>${esc(r)}</b><button class="btn sm red" onclick="delItem('rooms',${i})">Удалить</button></li>`).join('')||'<p class="hint">Пока пусто</p>'}</ul>`;
+function logout(){S.auth=false;S.view='login';render();}
+
+function vPanel(){
+ var h=head('Расписания школы','<button onclick="logout()">Выйти</button>')+'<div class="wrap">';
+ h+='<div class="card"><div class="big" style="margin-bottom:10px">Школы</div>';
+ var ids=Object.keys(db.schools);
+ if(ids.length===0)h+='<div class="mut">Пока ни одной школы. Создайте первую.</div>';
+ ids.forEach(function(id){
+  var s=db.schools[id];
+  h+='<div class="card" style="border:1px solid #e2e8f0"><div class="row" style="align-items:center"><div class="grow"><div class="big">'+esc(s.name)+'</div><div class="mut">ID школы: '+id+'</div></div>'+
+  '<button class="auto pri" onclick="openSchool(\''+id+'\')">Открыть</button>'+
+  '<button class="auto" onclick="copyFull(\''+id+'\')">Полная ссылка</button>'+
+  '<button class="auto" onclick="copyId(\''+id+'\')">Ссылка-айди</button>'+
+  '<button class="auto dan" onclick="delSchool(\''+id+'\')">Удалить</button></div></div>';
+ });
+ h+='<div style="margin-top:12px"><label>Название новой школы</label><div class="row"><input id="schName" placeholder="Например: Школа №1"><button class="auto pri" onclick="createSchool()">Создать</button></div>'+
+ '<div class="note">Каждой школе присваивается уникальный номер из 10 цифр — он и есть адрес страницы школы.</div></div></div>';
+ h+='<div class="card"><div class="big" style="margin-bottom:10px">Обслуживание</div><div class="row">'+
+ '<button class="auto" onclick="backup()">Скачать копию данных</button>'+
+ '<button class="auto" onclick="document.getElementById(\'upFile\').click()">Загрузить копию</button>'+
+ '<input type="file" id="upFile" accept=".json" style="display:none" onchange="restoreFile(this)">'+
+ '<button class="auto" onclick="changePass()">Сменить пароль</button></div></div>';
+ return h+'</div>';
 }
-function addRoom(){const s=cur();const v=$('#r_in').value.trim();if(!v)return;s.rooms.push(v);save();showSchool()}
-function tabTeachers(s){
-  return `<h2>Учителя</h2>
-  <div class="row"><input id="t_in" placeholder="ФИО учителя, например: Иванова А. П." style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter')addTeacher()">
-  <button class="btn" onclick="addTeacher()">Добавить</button></div>
-  <ul class="list">${s.teachers.map((t,i)=>`<li><b>${esc(t)}</b><button class="btn sm red" onclick="delItem('teachers',${i})">Удалить</button></li>`).join('')||'<p class="hint">Пока пусто</p>'}</ul>`;
+function createSchool(){
+ var n=val('schName');if(!n)return;
+ var id;do{id='';for(var i=0;i<10;i++)id+=Math.floor(Math.random()*10);}while(db.schools[id]);
+ db.schools[id]={id:id,name:n,classes:[],teachers:[],cabinets:[],sched:{}};
+ save();S.schoolId=id;S.tab='cls';S.clsId=null;S.date=today();S.view='school';S.msg='Школа создана. ID: '+id;render();
 }
-function addTeacher(){const s=cur();const v=$('#t_in').value.trim();if(!v)return;s.teachers.push(v);save();showSchool()}
-function delItem(arr,i){
-  const s=cur();
-  if(arr==='classes'&&s.sched[s.classes[i]]&&Object.keys(s.sched[s.classes[i]]).length&&!confirm('У класса есть уроки. Удалить их тоже?'))return;
-  if(arr==='classes')delete s.sched[s.classes[i]];
-  if(arr==='teachers'&&confirm('Убрать учителя из уроков, где он указан?')){
-    Object.values(s.sched).forEach(les=>les.forEach(l=>{if(l.t===s.teachers[i])l.t=''}));
-  }
-  s[arr].splice(i,1);save();showSchool();
+function delSchool(id){if(confirm('Удалить школу вместе со всеми расписаниями?')){delete db.schools[id];save();render();}}
+function openSchool(id){S.schoolId=id;S.tab='cls';S.clsId=null;S.date=today();S.view='school';render();}
+function copyFull(id){copyText(fullLink(db.schools[id]))}
+function copyId(id){copyText(base()+'#'+id)}
+function fullLink(s){return base()+'#S='+encodeURIComponent(b64e(JSON.stringify(s)))}
+function copyText(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){S.msg='Ссылка скопирована';render();},function(){prompt('Скопируйте ссылку вручную:',t)});
+ else prompt('Скопируйте ссылку вручную:',t);
+}
+function backup(){
+ var blob=new Blob([JSON.stringify(db)],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='schedule-backup.json';a.click();
+}
+function restoreFile(inp){
+ var f=inp.files[0];if(!f)return;var r=new FileReader();
+ r.onload=function(){try{var d=JSON.parse(r.result);if(d&&d.schools){db=d;save();S.msg='Данные загружены';render();}else{alert('Файл не похож на копию данных')}}catch(e){alert('Не удалось прочитать файл')}};
+ r.readAsText(f);
+}
+function changePass(){var p=prompt('Новый пароль администратора:');if(p){db.pass=p;save();S.msg='Пароль изменён';render();}}
+
+function vNocode(){
+ return head('Расписания школы')+'<div class="wrap"><div class="card"><div class="big">Школа не найдена</div>'+
+ '<p style="margin-top:10px">Короткая ссылка с номером школы работает только на том устройстве, где эту школу создавали. Попросите у администратора <b>полную ссылку</b> — в ней вшиты все данные школы, и она открывается где угодно.</p>'+
+ '<div style="margin-top:12px"><button onclick="goHome()">На главную</button></div></div></div>';
+}
+function goHome(){S.view='login';S.auth=false;render();}
+
+var cur=function(){return db.schools[S.schoolId]};
+function vSchool(){
+ var s=cur();
+ var h=head(s.name,'<button onclick="S.view=\'panel\';render()">← Школы</button>')+'<div class="wrap">';
+ h+='<div class="tabs">'+
+ '<button class="'+(S.tab==='cls'?'on':'')+'" onclick="S.tab=\'cls\';render()">Классы</button>'+
+ '<button class="'+(S.tab==='cab'?'on':'')+'" onclick="S.tab=\'cab\';render()">Кабинеты</button>'+
+ '<button class="'+(S.tab==='teach'?'on':'')+'" onclick="S.tab=\'teach\';render()">Учителя</button>'+
+ '<button class="'+(S.tab==='sched'?'on':'')+'" onclick="S.tab=\'sched\';render()">Расписание</button>'+
+ '<button class="'+(S.tab==='link'?'on':'')+'" onclick="S.tab=\'link\';render()">Ссылка</button></div>';
+ if(S.tab==='cls')h+=tCls(s);
+ else if(S.tab==='cab')h+=tList(s,'cab','Кабинеты','Кабинет, например: 204','cabinets');
+ else if(S.tab==='teach')h+=tList(s,'teach','Учителя','ФИО учителя','teachers');
+ else if(S.tab==='sched')h+=tSched(s);
+ else h+=tLink(s);
+ return h+'</div>';
+}
+function tCls(s){
+ var h='<div class="card"><div class="big" style="margin-bottom:10px">Классы</div><ul class="clean">';
+ s.classes.forEach(function(c){
+  h+='<li class="item"><div class="grow">'+esc(c.name)+'</div>'+
+  '<button class="mini" onclick="renameCls(\''+c.id+'\')">Переименовать</button>'+
+  '<button class="mini dan" onclick="delCls(\''+c.id+'\')">Удалить</button></li>';
+ });
+ h+='</ul><label>Новый класс</label><div class="row"><input id="newCls" placeholder="Например: 7А"><button class="auto pri" onclick="addClass()">Добавить</button></div></div>';
+ return h;
+}
+function addClass(){var n=val('newCls');if(!n)return;cur().classes.push({id:uid(),name:n});save();render();}
+function delCls(id){var s=cur();var c=s.classes.filter(function(x){return x.id===id})[0];if(c&&confirm('Удалить класс '+c.name+' и всё его расписание?')){s.classes=s.classes.filter(function(x){return x.id!==id});if(s.sched)delete s.sched[id];if(S.clsId===id)S.clsId=null;save();render();}}
+function renameCls(id){var s=cur();var c=s.classes.filter(function(x){return x.id===id})[0];if(c){var n=prompt('Новое имя класса:',c.name);if(n){c.name=n;save();render();}}}
+
+function tList(s,tab,title,ph,key){
+ var h='<div class="card"><div class="big" style="margin-bottom:10px">'+title+'</div><ul class="clean">';
+ (s[key]||[]).forEach(function(v,i){
+  h+='<li class="item"><div class="grow">'+esc(v)+'</div>'+
+  '<button class="mini dan" onclick="delListItem(\''+tab+'\','+i+')">Удалить</button></li>';
+ });
+ h+='</ul><label>Добавить</label><div class="row"><input id="newLItem" placeholder="'+ph+'"><button class="auto pri" onclick="addListItem(\''+tab+'\')">Добавить</button></div></div>';
+ return h;
+}
+function addListItem(tab){var key=tab==='cab'?'cabinets':'teachers';var n=val('newLItem');if(!n)return;cur()[key].push(n);save();render();}
+function delListItem(tab,i){var key=tab==='cab'?'cabinets':'teachers';cur()[key].splice(i,1);save();render();}
+
+function allTeachers(s){
+ var set={};(s.teachers||[]).forEach(function(t){set[t]=1});
+ Object.keys(s.sched||{}).forEach(function(cid){Object.keys(s.sched[cid]||{}).forEach(function(d){(s.sched[cid][d]||[]).forEach(function(l){if(l.teacher)set[l.teacher]=1})})});
+ return Object.keys(set);
+}
+function allCabinets(s){
+ var set={};(s.cabinets||[]).forEach(function(c){set[c]=1});
+ Object.keys(s.sched||{}).forEach(function(cid){Object.keys(s.sched[cid]||{}).forEach(function(d){(s.sched[cid][d]||[]).forEach(function(l){if(l.cab)set[l.cab]=1})})});
+ return Object.keys(set);
 }
 
-/* ---------- Расписание (админ) ---------- */
-function tabSched(s){
-  let sel=`<div class="row"><label style="margin:0">Класс:</label>
-  <select style="width:auto;min-width:140px" onchange="st.cls=this.value;showSchool()">
-    <option value="">— выберите класс —</option>
-    ${s.classes.map(c=>`<option value="${esc(c)}" ${st.cls===c?'selected':''}>${esc(c)}</option>`).join('')}
-  </select></div>`;
-  if(!s.classes.length)return `<h2>Расписание</h2><p class="hint">Сначала создайте классы на вкладке «Классы».</p>`;
-  if(!st.cls||!s.classes.includes(st.cls))return `<h2>Расписание</h2>${sel}<p class="hint">Выберите класс, чтобы составить расписание.</p>`;
-  const les=s.sched[st.cls]||[];
-  const at=(d,i)=>les.find(l=>l.d===d&&l.s===i);
-  const rows=s.slots.map((sl,i)=>`<tr><th class="tm">${esc(sl)}</th>${DAYS.map((dd,d)=>{
-    const l=at(d,i);
-    return l?`<td class="cell" onclick="lessonModal(${d},${i})"><b>${esc(l.subj)}</b>${l.t?`<span>${esc(l.t)}</span>`:''}${l.mv?`<span style="color:#c77700">перенос</span>`:''}</td>`
-      :`<td class="empty" onclick="lessonModal(${d},${i})">＋</td>`;
-  }).join('')}</tr>`).join('');
-  const slotsEd=s.slots.map((sl,i)=>`<div class="row" style="margin-bottom:6px">
-    <input value="${esc(sl)}" onchange="editSlot(${i},this.value)" style="flex:1;margin:0">
-    <button class="btn sm red" onclick="delSlot(${i})">×</button></div>`).join('');
-  return `<h2>Расписание класса ${esc(st.cls)}</h2>${sel}
-  <p class="hint">Нажмите на пустую клетку, чтобы добавить урок, или на урок — чтобы изменить его (тема, домашнее задание, перенос).</p>
-  <div class="twrap"><table class="tt">
-    <thead><tr><th class="tm">Время</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead>
-    <tbody>${rows}</tbody></table></div>
-  <h3 style="margin-top:20px">Время уроков (звонки)</h3>${slotsEd}
-  <div class="row"><input id="newslot" placeholder="Например: 15:35–16:20" style="flex:1;min-width:180px;margin:0" onkeydown="if(event.key==='Enter')addSlot()">
-  <button class="btn sm" onclick="addSlot()">Добавить время</button></div>`;
+function tSched(s){
+ if(!s.classes.length)return '<div class="card">Сначала создайте хотя бы один класс на вкладке «Классы».</div>';
+ if(S.clsId===null||!s.classes.some(function(c){return c.id===S.clsId}))S.clsId=s.classes[0].id;
+ if(!S.date)S.date=today();
+ var cls=s.classes.filter(function(c){return c.id===S.clsId})[0];
+ var day=(s.sched[S.clsId]||{})[S.date]||[];
+ var opts=s.classes.map(function(c){return '<option value="'+c.id+'"'+(c.id===S.clsId?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+ var h='<div class="card"><div class="nav">'+
+ '<span class="mut">Класс:</span><div class="auto" style="min-width:110px"><select id="clsSel" onchange="clsPicked()">'+opts+'</select></div>'+
+ '<button class="auto" onclick="moveDay(-1)">←</button>'+
+ '<input type="date" id="datePick" class="auto" style="width:160px" value="'+S.date+'" onchange="setDate(this.value)">'+
+ '<button class="auto" onclick="moveDay(1)">→</button>'+
+ '<button class="auto" onclick="setDate(today())">Сегодня</button>'+
+ '<div class="d auto" style="flex:1">'+esc(fmtDate(S.date))+'</div></div>';
+ if(day.length===0)h+='<div class="mut" style="padding:8px 0">На этот день уроков нет.</div>';
+ sortLessons(day).forEach(function(l){
+  h+='<div class="lesson"><div class="t">'+esc(l.time||'')+'</div><div class="grow"><div class="s">'+esc(l.subj||'(без названия)')+'</div>'+
+  '<div class="mut">'+[l.teacher,l.cab].filter(Boolean).map(esc).join(' · ')+'</div></div>'+
+  '<button class="mini" onclick="openLessonForm(\''+l.id+'\')">✎</button>'+
+  '<button class="mini dan" onclick="delLesson(\''+l.id+'\')">✕</button></div>';
+ });
+ h+='<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'+
+ '<button class="pri" onclick="openLessonForm(null)">+ Добавить урок на этот день</button>'+
+ '<button onclick="openCopy()">Копировать этот день…</button>'+
+ (day.length?'<button class="dan" onclick="clearDay()">Очистить день</button>':'')+'</div>';
+ h+='<div class="note">Время указывается у каждого урока своё. Расписание ведётся по календарю: выбирайте любую дату года и заполняйте день. Если дни повторяются — скопируйте день на нужные даты, а потом правьте отдельные дни как угодно.</div>';
+ if(S.editId!==null)h+=lessonForm(s);
+ return h+'</div>';
 }
-function editSlot(i,v){
-  const s=cur();v=v.trim();if(!v){showSchool();return}
-  s.slots[i]=v;save();showSchool();
+function clsPicked(){S.clsId=val('clsSel');S.editId=null;render();}
+function moveDay(n){S.date=shiftDate(S.date,n);S.editId=null;render();}
+function setDate(d){if(d){S.date=d;S.editId=null;render();}}
+function clearDay(){var s=cur();if(s.sched[S.clsId]&&s.sched[S.clsId][S.date]&&confirm('Удалить все уроки этого дня?')){delete s.sched[S.clsId][S.date];save();render();}}
+
+function findLesson(s,id){
+ var out=null;
+ Object.keys(s.sched||{}).forEach(function(cid){Object.keys(s.sched[cid]||{}).forEach(function(d){(s.sched[cid][d]||[]).forEach(function(l){if(l.id===id)out={l:l,cid:cid,d:d}})})});
+ return out;
 }
-function addSlot(){
-  const s=cur();const v=$('#newslot').value.trim();if(!v)return;
-  s.slots.push(v);save();showSchool();
-}
-function delSlot(i){
-  const s=cur();
-  const used=Object.values(s.sched).some(les=>les.some(l=>l.s===i));
-  if(used&&!confirm('В этом времени есть уроки. Удалить их тоже?'))return;
-  Object.keys(s.sched).forEach(c=>{s.sched[c]=(s.sched[c]||[]).filter(l=>l.s!==i)});
-  s.slots.splice(i,1);save();showSchool();
-}
-function lessonModal(d,i){
-  const s=cur();
-  const les=s.sched[st.cls]=s.sched[st.cls]||[];
-  const l=les.find(x=>x.d===d&&x.s===i);
-  st.oldDay=l?l.d:null;st.oldSlot=l?l.s:null;
-  const subjOpts=['Математика','Алгебра','Геометрия','Русский язык','Литература','Английский язык','Информатика','Физика','Химия','Биология','География','История','Обществознание','Физкультура','Технология','ОБЗР','Музыка','ИЗО','Окружающий мир'];
-  openModal(`
-  <h3>${l?'Редактировать урок':'Новый урок'}</h3>
-  <div class="row">
-    <div style="flex:1;min-width:140px"><label>День</label><select id="f_d">${DAYS.map((dd,x)=>`<option value="${x}" ${x===d?'selected':''}>${DAYSF[x]}</option>`).join('')}</select></div>
-    <div style="flex:1;min-width:140px"><label>Время</label><select id="f_s">${s.slots.map((sl,x)=>`<option value="${x}" ${x===i?'selected':''}>${esc(sl)}</option>`).join('')}</select></div>
-  </div>
-  <label>Предмет</label><input id="f_subj" list="subjL" value="${l?esc(l.subj):''}" placeholder="Например: Математика">
-  <datalist id="subjL">${subjOpts.map(x=>`<option value="${x}">`).join('')}</datalist>
-  <label>Учитель</label><select id="f_t"><option value="">— не указан —</option>${s.teachers.map((t,x)=>`<option value="${esc(t)}" ${l&&l.t===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
-  <label>Кабинет</label><select id="f_r"><option value="">— не указан —</option>${s.rooms.map(r=>`<option value="${esc(r)}" ${l&&l.r===r?'selected':''}>${esc(r)}</option>`).join('')}</select>
-  <label>Тема урока (необязательно)</label><input id="f_topic" value="${l?esc(l.topic||''):''}" placeholder="Например: Квадратные уравнения">
-  <label>Домашнее задание на этот день (необязательно)</label><textarea id="f_hw" placeholder="Например: §12, задачи 5–8">${l?esc(l.hw||''):''}</textarea>
-  <label>Что перенести (необязательно)</label><input id="f_mv" value="${l?esc(l.mv||''):''}" placeholder="Например: перенесён на пятницу, 2-й урок">
-  <div class="row" style="margin-top:12px">
-    <button class="btn" onclick="saveLesson()">Сохранить</button>
-    ${l?`<button class="btn red" onclick="delLesson()">Удалить</button>`:''}
-    <button class="btn gray" onclick="closeModal()">Отмена</button>
-  </div>`);
+function openLessonForm(id){S.editId=id===null?'new':id;render();}
+function lessonForm(s){
+ var l=null;
+ if(S.editId!=='new'){var f=findLesson(s,S.editId);if(f)l=f.l;}
+ var t=l||{time:'',subj:'',teacher:'',cab:'',topic:'',hw:'',moved:''};
+ var topts='<option value="">— не указан —</option>'+allTeachers(s).map(function(x){return '<option'+(t.teacher===x?' selected':'')+'>'+esc(x)+'</option>'}).join('');
+ var copts='<option value="">— не указан —</option>'+allCabinets(s).map(function(x){return '<option'+(t.cab===x?' selected':'')+'>'+esc(x)+'</option>'}).join('');
+ return '<div class="card" style="border:2px solid #1f4e79"><div class="big" style="margin-bottom:8px">'+(S.editId==='new'?'Новый урок':'Правка урока')+' — '+esc(fmtDate(S.date))+'</div>'+
+ '<label>Время урока</label><input id="fTime" placeholder="Например: 08:30–09:15" value="'+esc(t.time)+'">'+
+ '<label>Предмет</label><input id="fSubj" placeholder="Например: Математика" value="'+esc(t.subj)+'">'+
+ '<label>Учитель</label><select id="fTeach">'+topts+'</select>'+
+ '<label>Кабинет</label><select id="fCab">'+copts+'</select>'+
+ '<label>Тема урока (необязательно)</label><input id="fTopic" placeholder="Например: Квадратные уравнения" value="'+esc(t.topic)+'">'+
+ '<label>Домашнее задание на этот день (необязательно)</label><textarea id="fHw" placeholder="Например: §12, задачи 5–8">'+esc(t.hw)+'</textarea>'+
+ '<label>Что перенести (необязательно)</label><input id="fMoved" placeholder="Например: занятие с 24.12 перенесено на 26.12" value="'+esc(t.moved)+'">'+
+ '<div style="margin-top:12px;display:flex;gap:8px"><button class="pri" onclick="saveLesson()">Сохранить</button><button onclick="S.editId=null;render()">Отмена</button></div></div>';
 }
 function saveLesson(){
-  const s=cur();
-  const d=+$('#f_d').value,i=+$('#f_s').value;
-  const subj=$('#f_subj').value.trim();
-  if(!subj){toast('Введите предмет');return}
-  const les=s.sched[st.cls]=s.sched[st.cls]||[];
-  if(st.oldDay!==null&&(st.oldDay!==d||st.oldSlot!==i)&&les.find(x=>x.d===d&&x.s===i)){toast('В это время уже есть урок');return}
-  const nl={d:d,s:i,subj:subj,t:$('#f_t').value,r:$('#f_r').value,topic:$('#f_topic').value.trim(),hw:$('#f_hw').value.trim(),mv:$('#f_mv').value.trim()};
-  s.sched[st.cls]=les.filter(x=>!(x.d===d&&x.s===i)&&!(x.d===st.oldDay&&x.s===st.oldSlot));
-  s.sched[st.cls].push(nl);
-  save();closeModal();showSchool();
+ var s=cur();
+ if(!s.sched[S.clsId])s.sched[S.clsId]={};
+ if(!s.sched[S.clsId][S.date])s.sched[S.clsId][S.date]=[];
+ var data={time:val('fTime'),subj:val('fSubj'),teacher:val('fTeach'),cab:val('fCab'),topic:val('fTopic'),hw:val('fHw'),moved:val('fMoved')};
+ if(S.editId==='new'){data.id=uid();s.sched[S.clsId][S.date].push(data);}
+ else{var f=findLesson(s,S.editId);if(f){data.id=f.l.id;f.l=data;}}
+ save();S.editId=null;S.msg='Урок сохранён';render();
 }
-function delLesson(){
-  const s=cur();
-  s.sched[st.cls]=(s.sched[st.cls]||[]).filter(x=>!(x.d===st.oldDay&&x.s===st.oldSlot));
-  save();closeModal();showSchool();
+function delLesson(id){var s=cur();var f=findLesson(s,id);if(f&&confirm('Удалить урок?')){s.sched[f.cid][f.d]=s.sched[f.cid][f.d].filter(function(x){return x.id!==id});if(!s.sched[f.cid][f.d].length)delete s.sched[f.cid][f.d];save();render();}}
+
+function openCopy(){S.copyOpen=true;render();}
+function closeCopy(){S.copyOpen=false;render();}
+function vCopy(){
+ return '<div class="modal-bg" onclick="if(event.target===this)closeCopy()"><div class="modal">'+
+ '<div class="big" style="margin-bottom:10px">Копировать день '+esc(fmtDate(S.date))+'</div>'+
+ '<label>Скопировать на одну дату</label><input type="date" id="cpDate">'+
+ '<label style="margin-top:14px"><input type="checkbox" id="cpWeekly" style="width:auto;margin-right:8px">Повторять каждую неделю</label>'+
+ '<label>…до даты (включительно)</label><input type="date" id="cpEnd">'+
+ '<div style="margin-top:14px;display:flex;gap:8px"><button class="pri" onclick="doCopy()">Скопировать</button><button onclick="closeCopy()">Отмена</button></div>'+
+ '<div class="note">Скопированные дни потом можно править по отдельности — например, сдвинуть урок в конкретный день или убрать его на каникулах.</div>'+
+ '</div></div>';
+}
+function doCopy(){
+ var s=cur();var src=(s.sched[S.clsId]||{})[S.date]||[];
+ if(!src.length){S.copyOpen=false;render();return;}
+ var targets=[];
+ var one=val('cpDate');var wk=document.getElementById('cpWeekly').checked;var end=val('cpEnd');
+ if(wk&&end){var d=S.date;while(d<=end){if(d!==S.date)targets.push(d);d=shiftDate(d,7);}}
+ else if(one&&one!==S.date)targets.push(one);
+ if(!targets.length){S.copyOpen=false;render();return;}
+ if(!s.sched[S.clsId])s.sched[S.clsId]={};
+ targets.forEach(function(t){s.sched[S.clsId][t]=src.map(function(l){var c=JSON.parse(JSON.stringify(l));c.id=uid();return c})});
+ save();S.copyOpen=false;S.msg='День скопирован на '+targets.length+' дат';render();
 }
 
-/* ---------- Данные ---------- */
-function tabData(s){
-  return `<h2>Данные</h2>
-  <div class="row" style="margin-bottom:14px">
-    <button class="btn gray" style="color:#1c2733" onclick="exportDb()">Скачать резервную копию</button>
-    <label class="btn gray" style="color:#1c2733;margin:0">Загрузить копию<input type="file" accept=".json" style="display:none" onchange="importDb(this)"></label>
-  </div>
-  <h3>Пароль администратора</h3>
-  <div class="row"><input id="npw" placeholder="Новый пароль (сейчас: ${(db.pw||'Admin')?'•••••':'Admin'})" style="flex:1;min-width:200px;margin:0">
-  <button class="btn" onclick="setPw()">Сменить</button></div>
-  <h3 style="margin-top:20px">Как работает ссылка</h3>
-  <p class="hint">«Скопировать ссылку» даёт полную ссылку — в неё вшиты все данные школы, она открывается у любого человека и показывает расписание только для просмотра. «Ссылка (айди)» — короткая, вида <b>сайт/#${esc(s.id)}</b>: она работает в этом браузере, а у других людей откроется только если вставить код школы.</p>
-  <h3 style="margin-top:20px;color:#c62828">Опасная зона</h3>
-  <button class="btn red" onclick="if(confirm('Удалить школу и все расписания?')){delete db.schools['${s.id}'];save();st.school=null;showSchools()}">Удалить школу</button>`;
-}
-function setPw(){
-  const v=$('#npw').value;if(!v)return;
-  db.pw=v;save();toast('Пароль изменён');showSchool();
-}
-function exportDb(){
-  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='raspisanie-backup.json';a.click();
-}
-function importDb(inp){
-  const f=inp.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.schools)throw 0;db=d;save();toast('Данные загружены');st.school=null;showSchools()}catch(e){toast('Не удалось прочитать файл')}};
-  r.readAsText(f);
+function tLink(s){
+ var fl=fullLink(s);var il=base()+'#'+s.id;
+ return '<div class="card"><div class="big" style="margin-bottom:10px">Ссылки на школу</div>'+
+ '<label>Полная ссылка (открывается у любого человека, показывает школу только для просмотра)</label>'+
+ '<div class="biglink">'+esc(fl)+'</div><div style="margin:8px 0"><button class="pri" onclick="copyFull(S.schoolId)">Скопировать полную ссылку</button></div>'+
+ '<label style="margin-top:16px">Короткая ссылка-айди</label>'+
+ '<div class="biglink">'+esc(il)+'</div>'+
+ '<div class="note">Важно: полная ссылка вшивает данные на момент нажатия. Если вы поменяли расписание, домашнее задание или тему — нажмите «Скопировать полную ссылку» ещё раз и разошлите обновлённую. Короткая ссылка всегда показывает свежие данные, но работает только на устройстве, где велись эти данные.</div></div>';
 }
 
-/* ---------- Просмотр школы ---------- */
-function openView(data){
-  st.vdata=data;st.vmode='cls';st.vsel='';renderView();
-}
-function showNotFound(msg){
-  $('#app').innerHTML=`
-  <div class="card" style="max-width:520px;margin:50px auto">
-    <h2>Школа не открылась</h2>
-    <p class="hint">${esc(msg||'')}</p>
-    <label>Код школы (вставьте строку от администратора)</label>
-    <textarea id="code" placeholder="Вставьте сюда код школы"></textarea>
-    <button class="btn" onclick="tryCode()">Открыть</button>
-  </div>`;
-}
-function tryCode(){
-  try{openView(dec($('#code').value.trim()))}catch(e){toast('Код не распознан')}
-}
-function renderView(){
-  const d=st.vdata;if(!d){route();return}
-  const teachers=[...new Set(Object.values(d.sched).flat().map(l=>l.t).filter(Boolean))];
-  let sel='';
-  if(st.vmode==='cls'){
-    if(!d.classes.length){$('#app').innerHTML=`<div class="top"><div><h1>${esc(d.name)}</h1></div><span class="tag">просмотр</span></div><div class="empty-page">В школе пока нет классов</div>`;return}
-    sel=`<div class="seg"><button class="on">По классу</button><button onclick="st.vmode='teach';st.vsel='';renderView()">По учителю</button></div>
-    <select onchange="st.vsel=this.value;renderView()" style="max-width:260px">
-      <option value="">— выберите класс —</option>${d.classes.map(c=>`<option ${st.vsel===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
-    if(st.vsel&&d.classes.includes(st.vsel))sel+=gridCls(d,st.vsel);
-  }else{
-    if(!teachers.length){$('#app').innerHTML=`<div class="top"><div><h1>${esc(d.name)}</h1></div><span class="tag">просмотр</span></div><div class="empty-page">Учителя пока не указаны</div>`;return}
-    sel=`<div class="seg"><button onclick="st.vmode='cls';st.vsel='';renderView()">По классу</button><button class="on">По учителю</button></div>
-    <select onchange="st.vsel=this.value;renderView()" style="max-width:280px">
-      <option value="">— выберите учителя —</option>${teachers.map(t=>`<option ${st.vsel===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
-    if(st.vsel&&teachers.includes(st.vsel))sel+=gridTeacher(d,st.vsel);
+function getPub(){return S.only==='full'?S.pub:(S.pubId?db.schools[S.pubId]:null)}
+function vPublic(){
+ var s=getPub();if(!s)return vNocode();
+ if(!S.pubDate)S.pubDate=today();
+ var teachers=allTeachers(s);
+ var tnames=teachers.length?teachers:['—'];
+ var h=head(s.name,'<button onclick="goHome()">На главную</button>')+'<div class="wrap">';
+ h+='<div class="card"><div class="mut" style="margin-bottom:10px">Просмотр расписания</div>'+
+ '<div class="tabs"><button class="'+(S.pubMode==='c'?'on':'')+'" onclick="pubMode(\'c\')">Класс</button>'+
+ '<button class="'+(S.pubMode==='t'?'on':'')+'" onclick="pubMode(\'t\')">Учитель</button></div>';
+ if(S.pubMode==='c'){
+  if(!s.classes.length)h+='<div class="mut">Для этой школы ещё не заданы классы.</div>';
+  else{
+   if(S.pubTarget>=s.classes.length)S.pubTarget=0;
+   var copts=s.classes.map(function(c,i){return '<option value="'+i+'"'+(i===S.pubTarget?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');
+   h+='<div class="row"><div class="auto" style="min-width:140px"><select id="pubSel" onchange="pubTarget()">'+copts+'</select></div></div>';
   }
-  $('#app').innerHTML=`
-  <div class="top"><div><h1>${esc(d.name)}</h1><div class="sub">Школа № ${esc(d.id)}</div></div><span class="tag">просмотр</span></div>
-  <div class="card">${sel}</div>
-  <p class="hint" style="text-align:center">Нажмите на урок, чтобы увидеть время, учителя, кабинет, тему и домашнее задание.</p>`;
+ }else{
+  var topts=tnames.map(function(t,i){return '<option value="'+i+'"'+(i===S.pubTarget?' selected':'')+'>'+esc(t)+'</option>'}).join('');
+  h+='<div class="row"><div class="auto" style="min-width:180px"><select id="pubSel" onchange="pubTarget()">'+topts+'</select></div></div>';
+ }
+ h+='<div class="nav" style="margin-top:12px">'+
+ '<button class="auto" onclick="pubShift(-1)">←</button>'+
+ '<input type="date" id="pubDatePick" class="auto" style="width:160px" value="'+S.pubDate+'" onchange="pubSetDate(this.value)">'+
+ '<button class="auto" onclick="pubShift(1)">→</button>'+
+ '<button class="auto" onclick="pubSetDate(today())">Сегодня</button>'+
+ '<div class="d auto" style="flex:1">'+esc(fmtDate(S.pubDate))+'</div></div>';
+ h+='<div id="pubList">';
+ var list=publicLessons(s);
+ S.pubList=list;
+ if(!list.length)h+='<div class="mut">На этот день занятий нет.</div>';
+ list.forEach(function(it,i){
+  h+='<button class="lesson" style="width:100%;text-align:left;border-left-color:#2e7d43" onclick="showCard('+i+')">'+
+  '<div class="t">'+esc(it.l.time||'')+'</div><div class="grow"><div class="s">'+esc(it.l.subj||'(без названия)')+'</div>'+
+  '<div class="mut">'+esc(it.clsName)+'</div></div></button>';
+ });
+ h+='</div></div>';
+ if(S.card!==null)h+=vCard();
+ return h+'</div>';
 }
-function slotAt(d,i){return st.vdata.slots[i]||''}
-function gridCls(d,cls){
-  const les=d.sched[cls]||[];
-  const at=(x,i)=>les.find(l=>l.d===x&&l.s===i);
-  return `<p class="hint" style="margin-top:4px">Расписание класса <b>${esc(cls)}</b></p>
-  <div class="twrap"><table class="tt">
-  <thead><tr><th class="tm">Время</th>${DAYS.map(x=>`<th>${x}</th>`).join('')}</tr></thead>
-  <tbody>${d.slots.map((sl,i)=>`<tr><th class="tm">${esc(sl)}</th>${DAYS.map((dd,x)=>{
-    const l=at(x,i);
-    return l?`<td class="cell" onclick="viewLesson('${esc(cls).replace(/'/g,'')}',${x},${i})"><b>${esc(l.subj)}</b></td>`:'<td></td>';
-  }).join('')}</tr>`).join('')}</tbody></table></div>`;
+function publicLessons(s){
+ var out=[];
+ if(S.pubMode==='c'){
+  var c=s.classes[S.pubTarget];if(!c)return out;
+  ((s.sched[c.id]||{})[S.pubDate]||[]).forEach(function(l){out.push({l:l,clsName:c.name})});
+ }else{
+  var tn=allTeachers(s)[S.pubTarget];if(!tn)return out;
+  Object.keys(s.sched||{}).forEach(function(cid){
+   var cn='';s.classes.forEach(function(c){if(c.id===cid)cn=c.name});
+   ((s.sched[cid]||{})[S.pubDate]||[]).forEach(function(l){if(l.teacher===tn)out.push({l:l,clsName:cn})});
+  });
+ }
+ return sortLessons(out.map(function(x){return x.l})).map(function(l){
+  var cn='';out.forEach(function(x){if(x.l.id===l.id)cn=x.clsName});
+  return {l:l,clsName:cn};
+ });
 }
-function gridTeacher(d,t){
-  const cells=[];
-  d.slots.forEach((sl,i)=>{DAYS.forEach((dd,x)=>{
-    const hits=[];
-    d.classes.forEach(c=>{(d.sched[c]||[]).forEach(l=>{if(l.t===t&&l.d===x&&l.s===i)hits.push({c:c,l:l})})});
-    cells.push(hits);
-  })});
-  let r=0;
-  return `<p class="hint" style="margin-top:4px">Расписание учителя <b>${esc(t)}</b></p>
-  <div class="twrap"><table class="tt">
-  <thead><tr><th class="tm">Время</th>${DAYS.map(x=>`<th>${x}</th>`).join('')}</tr></thead>
-  <tbody>${d.slots.map((sl,i)=>`<tr><th class="tm">${esc(sl)}</th>${DAYS.map((dd,x)=>{
-    const hits=cells[r++];
-    return hits&&hits.length?`<td class="cell" onclick="viewLessonT(${x},${i})"><b>${esc(hits[0].l.subj)}</b><span>${hits.map(h=>esc(h.c)).join(', ')}</span></td>`:'<td></td>';
-  }).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-function viewLesson(cls,d,i){
-  const l=(st.vdata.sched[cls]||[]).find(x=>x.d===d&&x.s===i);
-  if(!l)return;
-  openModal(`<h3>${esc(l.subj)}</h3>
-  <div class="drow"><span>Время</span><b>${esc(slotAt(d,i))} · ${DAYSF[d]}</b></div>
-  <div class="drow"><span>Учитель</span><b>${l.t?esc(l.t):'—'}</b></div>
-  <div class="drow"><span>Кабинет</span><b>${l.r?esc(l.r):'—'}</b></div>
-  ${l.topic?`<div class="drow"><span>Тема урока</span><b>${esc(l.topic)}</b></div>`:''}
-  ${l.hw?`<div class="note blue"><b>Домашнее задание на этот день:</b><br>${esc(l.hw)}</div>`:''}
-  ${l.mv?`<div class="note"><b>Что перенесено:</b><br>${esc(l.mv)}</div>`:''}
-  <button class="btn gray" style="margin-top:14px" onclick="closeModal()">← Назад к расписанию</button>`);
-}
-function viewLessonT(d,i){
-  const dta=st.vdata;
-  let found=null;
-  dta.classes.forEach(c=>{(dta.sched[c]||[]).forEach(l=>{if(l.t===st.vsel&&l.d===d&&l.s===i&&!found)found={cls:c,l:l}})});
-  if(!found)return;
-  viewLesson(found.cls,d,i);
-  $('#modalBox').innerHTML=$('#modalBox').innerHTML.replace('<h3>','<h3>Класс '+esc(found.cls)+' · ');
+function pubMode(m){S.pubMode=m;S.pubTarget=0;S.card=null;render();}
+function pubTarget(){S.pubTarget=+val('pubSel');S.card=null;render();}
+function pubSetDate(d){if(d){S.pubDate=d;S.card=null;render();}}
+function pubShift(n){S.pubDate=shiftDate(S.pubDate,n);S.card=null;render();}
+function showCard(i){S.card=i;render();}
+function closeCard(){S.card=null;render();}
+function vCard(){
+ var it=S.pubList[S.card];if(!it){S.card=null;return '';}
+ var l=it.l;var s=getPub();
+ function kv(t,v,alt){return '<div class="kv"><b>'+t+'</b><span>'+esc(v||alt||'—')+'</span></div>'}
+ return '<div class="modal-bg" onclick="if(event.target===this)closeCard()"><div class="modal">'+
+ '<button class="back" onclick="closeCard()">← Назад к расписанию</button>'+
+ '<div class="big" style="margin-bottom:10px">'+esc(l.subj||'(без названия)')+'</div>'+
+ kv('Время',l.time)+
+ kv('Учитель',l.teacher)+
+ kv('Кабинет',l.cab)+
+ kv('Тема урока',l.topic,l.topic?'':'не указана')+
+ kv('Домашнее задание на этот день',l.hw,l.hw?'':'не задано')+
+ kv('Что перенести',l.moved,l.moved?'':'переносов нет')+
+ (S.pubMode==='c'?'':'<div class="kv"><b>Класс</b><span>'+esc(it.clsName||'—')+'</span></div>')+
+ '</div></div>';
 }
 
-/* ---------- Старт ---------- */
+
+function route(){
+ var h=location.hash.slice(1);
+ if(h.indexOf('S=')===0){
+  try{
+   var j=b64d(decodeURIComponent(h.slice(2)));
+   S.pub=JSON.parse(j);S.only='full';S.view='public';S.pubMode='c';S.pubTarget=0;S.pubDate=today();S.card=null;
+  }catch(e){S.view='nocode';}
+  render();return;
+ }
+ if(/^\d{10}$/.test(h)){
+  if(db.schools[h]){S.pubId=h;S.only='id';S.view='public';S.pubMode='c';S.pubTarget=0;S.pubDate=today();S.card=null;}
+  else S.view='nocode';
+  render();return;
+ }
+ render();
+}
+
+load();
+window.addEventListener('hashchange',route);
 route();
 </script>
 </body>
